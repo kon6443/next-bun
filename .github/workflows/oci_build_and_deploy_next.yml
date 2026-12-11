@@ -51,11 +51,11 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
 
-      # next·tsc·vitest bin 은 `#!/usr/bin/env node` 라 러너 기본 Node 로 돈다 — 메이저를 고정해 비결정성을 없애고 백엔드 런타임(Node 24)과 맞춘다
+      # next·tsc·vitest bin 은 `#!/usr/bin/env node` 라 러너 기본 Node 로 돈다 — 패치까지 고정해 비결정성을 없애고 Dockerfile FROM 과 같은 버전으로 맞춘다(갱신 절차는 Dockerfile 머리 주석)
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.24.0
           cache: pnpm
 
       - name: Show Node and pnpm version
@@ -91,7 +91,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.24.0
           cache: pnpm
 
       - name: Install dependencies
