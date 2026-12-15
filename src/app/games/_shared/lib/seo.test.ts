@@ -87,6 +87,29 @@ describe('robots·sitemap', () => {
     expect(result.sitemap).toBe(`${SITE_CONFIG.url}/sitemap.xml`);
   });
 
+  it('robots: 공개 게임 API는 렌더링용으로 허용하고, 인증·팀 API는 계속 막는다', () => {
+    const result = robots();
+    const rule = Array.isArray(result.rules) ? result.rules[0] : result.rules;
+    const toList = (value: string | string[] | undefined) => (Array.isArray(value) ? value : value ? [value] : []);
+    const allow = toList(rule.allow);
+    const disallow = toList(rule.disallow);
+    // Google 규칙: 일치하는 가장 긴 접두사가 이기고, 길이가 같으면 Allow가 이긴다(이 파일 규칙엔 와일드카드가 없다)
+    const longestMatch = (rules: string[], path: string) =>
+      Math.max(-1, ...rules.filter((prefix) => path.startsWith(prefix)).map((prefix) => prefix.length));
+    const isAllowed = (path: string) => longestMatch(allow, path) >= longestMatch(disallow, path);
+
+    expect(isAllowed('/api/v1/games/tetris/boards')).toBe(true);
+    expect(isAllowed('/api/v1/games/tetris/rankings?period=daily&limit=50')).toBe(true);
+    expect(isAllowed('/api/v1/games/defense/hall-of-fame')).toBe(true);
+    expect(isAllowed('/api/auth/session')).toBe(false);
+    expect(isAllowed('/api/v1/teams')).toBe(false);
+    expect(isAllowed('/api/v1/feedbacks/me')).toBe(false);
+    // 기존 판정 유지 — 공개 목록은 열고 팀 상세는 막는다
+    expect(isAllowed('/teams')).toBe(true);
+    expect(isAllowed('/teams/1')).toBe(false);
+    expect(isAllowed('/games/tetris/rankings')).toBe(true);
+  });
+
   it('sitemap: 게임 허브·게임·랭킹·디펜스 캠페인은 넣고, noindex·얇은 페이지(리플레이·플레이·대전·도감)는 넣지 않는다', () => {
     const urls = sitemap().map((entry) => entry.url.replace(SITE_CONFIG.url, ''));
     expect(urls).toEqual(
