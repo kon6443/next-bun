@@ -104,3 +104,9 @@
 | ID | 결정 | 출처 |
 |---|---|---|
 | D-TM-overnight | 야간 구간(종료 ≤ 시작)은 끝난 뒤 '완료'로 표시하지 않고 곧바로 '시작 전'(다음 시작까지)으로 넘어간다. **현재 동작을 유지**한다(권장 기본값). 코드 변경은 없다. `timeRange.test.ts`의 야간 케이스가 이 동작을 고정한다 | 사용자 "나머지 확인 완료" (bun-4a 경유) |
+
+## 2026-12-16 — 개발 의존성 후속
+
+| ID | 결정 | 근거 / 출처 |
+|---|---|---|
+| D-ESLINT10 | eslint 10 상향 **보류**, 9.x 유지. 재검토 조건: `eslint-plugin-react`·`eslint-plugin-import`·`eslint-plugin-jsx-a11y`의 `peerDependencies.eslint`에 모두 `^10`이 들어갈 때. 그때도 eslint-config-next(Next)를 16 이상으로 함께 올려야 한다 — 15.x의 peer는 eslint 9까지다 | 세 플러그인의 최신판(7.37.5·2.32.0·6.10.2)이 eslint 9까지만 허용하고, eslint-config-next는 16.x도 이 셋에 의존한다. peer 무시·강제 override는 하지 않는다 / 메인 세션 경유 |
